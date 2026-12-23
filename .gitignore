@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Rebuilt by run_data.py. Yahoo prices in particular must not be republished.
+data/raw/
+data/clean/
+data/warehouse.duckdb*
+data/history/
+web/node_modules/
+web/dist/

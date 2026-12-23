@@ -1,0 +1,64 @@
+# Everything you may want to change lives here.
+as_of: 2026-12-18          # valuation date; fixed so that results are repeatable
+history_start: 2020-01-01  # includes the March 2020 stress period
+seed: 42
+history_months: 12         # month-end books replayed for the trends (step 10)
+max_forward_fill_days: 5   # longest holiday gap filled with the last known value
+outlier_sigmas: 8          # daily moves beyond this are flagged, never deleted
+
+equities:                  # ticker: [currency, kind, FRTB equity bucket (MAR21.72)]
+  "^GSPC":     [USD, INDEX, 12]
+  "^STOXX50E": [EUR, INDEX, 12]
+  "^N225":     [JPY, INDEX, 12]
+  "AAPL":      [USD, SINGLE, 8]
+  "MSFT":      [USD, SINGLE, 8]
+  "JPM":       [USD, SINGLE, 8]
+  "XOM":       [USD, SINGLE, 7]
+  "JNJ":       [USD, SINGLE, 5]
+  "SAP.DE":    [EUR, SINGLE, 8]
+  "SIE.DE":    [EUR, SINGLE, 6]
+  "7203.T":    [JPY, SINGLE, 5]
+  "8306.T":    [JPY, SINGLE, 8]
+
+# ---- Synthetic bank. ASSUMPTIONS, not real figures from any firm. ----
+counterparties: 50
+margin_period_of_risk_days: 10   # Basel minimum for daily margining (CRE52.50); all margin agreements are daily
+# Today's credit spreads by rating, before a random difference per issuer (ASSUMED)
+credit_spreads: {AAA: 0.004, AA: 0.005, A: 0.007, BBB: 0.012, BB: 0.025, B: 0.045, CCC: 0.10, IG_INDEX: 0.006, SG_INDEX: 0.035}
+# Index dividend yields (ASSUMED; for single stocks they are read from the price data)
+index_dividend_yields: {"^GSPC": 0.012, "^STOXX50E": 0.027, "^N225": 0.018}
+# product: [trades, desk, median notional USD m, annual revenue in bps of notional]
+products:
+  IRS:             [1125, RATES,  40, 1.2]
+  SWAPTION:        [225,  RATES,  25, 4]
+  GOVT_BOND:       [150,  RATES,  30, 8]
+  FX_FORWARD:      [900,  FX,     20, 2]
+  FX_OPTION:       [300,  FX,     15, 6]
+  EQ_FORWARD:      [315,  EQD,    8,  15]
+  EQ_OPTION:       [495,  EQD,    6,  30]
+  CASH_EQUITY:     [90,   EQD,    5,  25]
+  CDS_SINGLE:      [450,  CREDIT, 10, 10]
+  CDS_INDEX:       [135,  CREDIT, 25, 4]
+  CORP_BOND:       [225,  CREDIT, 8,  90]
+  LOAN_COMMITMENT: [90,   CREDIT, 20, 35]
+  REVERSE_REPO:    [275,  REPO,   60, 12]
+  REPO:            [225,  REPO,   60, 6]
+
+# Faults planted in the raw trade file so that the cleaning step has real work to do.
+faults:
+  exact_duplicate: 60
+  superseded_version: 80
+  messy_currency: 150
+  notional_with_commas: 200
+  day_first_dates: 200
+  missing_notional: 15
+  negative_notional: 20
+  maturity_before_trade: 10
+  unknown_counterparty: 10
+  already_matured: 25
+
+# ---- Optimiser (step 9). ASSUMPTIONS about management's choices. ----
+optimiser:
+  tier1_budget_vs_today: 1.0      # Tier 1 capital available, as a multiple of what today's book needs
+  desk_scale: [0.5, 1.5]          # a desk can shrink to half or grow by half within the year
+  frontier: [0.8, 1.2, 9]         # budgets to try for the efficient frontier: from, to, steps
