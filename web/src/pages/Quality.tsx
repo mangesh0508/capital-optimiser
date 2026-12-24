@@ -1,5 +1,5 @@
 import { Fragment, useState, type CSSProperties } from 'react'
-import { useApi } from '../api'
+import { OFFLINE, useApi } from '../api'
 import { bytes, day, pct, utc, whole, type Row } from '../format'
 import { Bars, Waterfall } from '../parts/Bars'
 import { Card } from '../parts/Card'
@@ -90,7 +90,7 @@ function Rejected({ reason, rows, close }: { reason: string; rows: RejectedTrade
 
 export default function Quality() {
   const [reason, setReason] = useState<string | null>(null)
-  const meta = useApi<{ as_of: string }>('/api/meta')
+  const meta = useApi<{ as_of: string; public: boolean }>('/api/meta')
   const kpis = useApi<{ rows: Kpis[] }>('/api/page1/p1_kpis')
   const checks = useApi<{ rows: Check[] }>('/api/page1/p1_checks')
   const rejections = useApi<{ rows: Rejection[] }>('/api/page1/p1_rejections')
@@ -111,11 +111,11 @@ export default function Quality() {
         <h1>{ready ? headline(tests) : 'Data quality'}</h1>
         <p>{ready && k ? account(k) : ' '}</p>
       </div>
-      {all.some(q => q.error) && <p className="message" role="alert">The data server is not answering. Start it with <code>python run_api.py</code>, then reload this page.</p>}
+      {all.some(q => q.error) && <p className="message" role="alert">{OFFLINE}</p>}
 
       {ready && k && <>
         <dl className="tiles">
-          <Tile label="Checks passed" value={`${passed} of ${tests.length}`} note="run when this page loads" />
+          <Tile label="Checks passed" value={`${passed} of ${tests.length}`} note={meta.data!.public ? 'run when this data was prepared' : 'run when this page loads'} />
           <Tile label="Trades accepted" value={whole(k.trades_accepted)} note={`${pct(k.trades_accepted / k.records_received)} of records received`} />
           <Tile label="Market values" value={whole(k.market_values)} note={`${pct(k.market_values_filled / k.market_values)} carried over holidays`} />
           <Tile label="Data as of" value={day(meta.data!.as_of)} note={`downloaded ${utc(k.last_refresh_utc)}`} />

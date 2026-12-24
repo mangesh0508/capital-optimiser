@@ -107,7 +107,7 @@ The line is the most the bank could earn at each capital budget. Today's book, t
 | 120,000 random desk mixes against the optimiser's answer | none is better |
 | Dashboard queries against the SQL reports or the stored data | equal, tested for each page |
 | Eight live data checks, each with a planted fault to prove it can fail | all caught |
-| Automated tests | 116 Python, 20 web |
+| Automated tests | 118 Python, 20 web |
 
 ## What it leaves out
 - **Revenues are assumed** and grow in line with desk size. Real margins usually shrink as a desk pushes for more business.
@@ -134,6 +134,7 @@ Basel tables    --> data/reference (with paragraph numbers) -------------+
 | Credit RWA, leverage | `sql/03_credit_and_leverage.sql` | Repo, loans, credit protection sold, and the resources each desk uses |
 | Optimiser | `src/optimiser.py` | Desk sizes that earn the most within RWA and leverage limits, with shadow prices; rules in [docs/04_optimiser.md](docs/04_optimiser.md) |
 | History | `src/history.py`, `run_history.py` | Replays every step at 13 dates with matured trades included; rules in [docs/06_history.md](docs/06_history.md) |
+| Online version | `src/publish.py`, `render.yaml` | A small data file without share prices, and the settings to host it; see [docs/09_hosting.md](docs/09_hosting.md) |
 | Dashboard API | `api/`, `sql/dashboards/`, `run_api.py` | One read-only endpoint per chart and a live what-if optimiser; see [docs/07_api.md](docs/07_api.md) |
 | Start | `start.py` | Does whatever is missing from the steps above, then serves the dashboard |
 | Dashboard | `web/` | React and TypeScript pages; see [docs/08_web_app.md](docs/08_web_app.md) |
@@ -146,7 +147,7 @@ Basel tables    --> data/reference (with paragraph numbers) -------------+
 | EUR AAA government zero curve, FX rates | European Central Bank |
 | JPY government par yields | Japan Ministry of Finance |
 | SOFR | Federal Reserve Bank of New York |
-| Equity prices | Yahoo Finance (unofficial interface, personal use; raw prices are not committed) |
+| Equity prices | Yahoo Finance (unofficial interface, personal use; raw prices are not committed or shown online) |
 | Regulatory parameters | Basel Framework, bis.org: CRE20, CRE22, CRE52, CRE99, LEV20, LEV30, MAR21, RBC20, RBC30 |
 
 ## Main tables

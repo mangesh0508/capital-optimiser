@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useApi } from '../api'
+import { OFFLINE, useApi } from '../api'
 import { DESKS, DESK_NAME, deskColour, type Desk } from '../desks'
 import { day, month, pct, usd, usdBig, usdM, type Row } from '../format'
 import { Bars, Waterfall } from '../parts/Bars'
@@ -237,7 +237,7 @@ export default function Capital() {
           </select>
         </label>
       </section>
-      {failed && <p className="message" role="alert">The data server is not answering. Start it with <code>python run_api.py</code>, then reload this page.</p>}
+      {failed && <p className="message" role="alert">{OFFLINE}</p>}
 
       {ready && k && <>
         <dl className={`tiles ${stale ? 'stale' : ''}`}>

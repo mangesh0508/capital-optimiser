@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useApi } from '../api'
+import { OFFLINE, useApi } from '../api'
 import { DESKS, DESK_NAME, deskColour, type Desk } from '../desks'
 import { day, month, pct, signed, usd, whole, type Row } from '../format'
 import { Bars } from '../parts/Bars'
@@ -153,7 +153,7 @@ export default function MarketAndBook() {
   const [scope, setScope] = useState<Scope>('ALL')
   const [picked, setPicked] = useState<string | null>(null)
   const [chosen, setChosen] = useState('USDJPY')
-  const meta = useApi<{ as_of: string; dates: string[] }>('/api/meta')
+  const meta = useApi<{ as_of: string; dates: string[]; public: boolean }>('/api/meta')
   const today = meta.data?.as_of ?? '', asOf = picked ?? today
   const at = picked ? `as_of=${picked}` : ''
 
@@ -201,7 +201,7 @@ export default function MarketAndBook() {
           </select>
         </label>
       </section>
-      {all.some(q => q.error) && <p className="message" role="alert">The data server is not answering. Start it with <code>python run_api.py</code>, then reload this page.</p>}
+      {all.some(q => q.error) && <p className="message" role="alert">{OFFLINE}</p>}
 
       {ready && <>
         <dl className={`tiles ${stale ? 'stale' : ''}`}>
@@ -238,10 +238,13 @@ export default function MarketAndBook() {
         </Card>
 
         <div className="grid-2">
-          <Card title={`${seriesName(chosen)} since 2020`} subtitle="Weekly, first week = 100" file={`${seriesName(chosen).replace(/\W+/g, '_')}_index`} rows={line(index.data!.rows, 'index_level')}
+          {!index.data!.rows.some(r => r.series === chosen) ? (
+            <section className="card"><header className="card-head"><div><h2>{seriesName(chosen)} since 2020</h2>
+              <p>Not shown online. Share prices come from Yahoo Finance, whose terms do not allow publishing them again. The volatility calculated from them is shown instead. Exchange rates are shown in full.</p></div></header></section>
+          ) : <Card title={`${seriesName(chosen)} since 2020`} subtitle="Weekly, first week = 100" file={`${seriesName(chosen).replace(/\W+/g, '_')}_index`} rows={line(index.data!.rows, 'index_level')}
             columns={[{ key: 'date', label: 'Week ending', show: day }, { key: 'index_level', label: 'Index', show: (x: number) => x.toFixed(1) }]}>
             <Market rows={index.data!.rows} chosen={chosen} field="index_level" asOf={today} />
-          </Card>
+          </Card>}
           <Card title={`${seriesName(chosen)} volatility`} subtitle="How much it moved over the past 60 trading days, as a yearly rate" file={`${seriesName(chosen).replace(/\W+/g, '_')}_volatility`} rows={line(vol.data!.rows, 'volatility')}
             columns={[{ key: 'date', label: 'Week ending', show: day }, { key: 'volatility', label: 'Volatility', show: (x: number) => pct(x) }]}>
             <Market rows={vol.data!.rows} chosen={chosen} field="volatility" asOf={today} />

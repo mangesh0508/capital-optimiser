@@ -26,8 +26,10 @@ def problem(budget_vs_today, bounds):
     return p
 
 
-def frontier(version="diversified", bounds=None):
+@lru_cache(maxsize=256)                               # the same question again costs nothing
+def _frontier(version, key):
     """Most revenue at each Tier 1 budget, for these bounds. Budgets too small for the bounds are left out."""
+    bounds = dict(key)
     p, points = problem(1.0, bounds), []
     start, stop, steps = load_config()["optimiser"]["frontier"]
     for f in np.linspace(start, stop, int(steps)):
@@ -41,7 +43,9 @@ def frontier(version="diversified", bounds=None):
     return dict(version=version, points=points)
 
 
-def optimise(version="diversified", budget_vs_today=1.0, bounds=None):
+@lru_cache(maxsize=1024)
+def _optimise(version, budget_vs_today, key):
+    bounds = dict(key)
     started = time.perf_counter()
     p = problem(budget_vs_today, bounds)
     try:
@@ -79,3 +83,15 @@ def optimise(version="diversified", budget_vs_today=1.0, bounds=None):
         # one more dollar of Tier 1 raises the RWA limit by 1/8.5% and the leverage limit by 1/3%
         tier1_shadow_price=float(prices[0] / p.k_rwa + prices[1] / p.k_lev),
         desks=desks, limits=limits, elapsed_ms=round(1000 * (time.perf_counter() - started)))
+
+
+def as_key(bounds):
+    return tuple(sorted((desk, tuple(b)) for desk, b in (bounds or {}).items()))
+
+
+def frontier(version="diversified", bounds=None):
+    return _frontier(version, as_key(bounds))
+
+
+def optimise(version="diversified", budget_vs_today=1.0, bounds=None):
+    return _optimise(version, budget_vs_today, as_key(bounds))

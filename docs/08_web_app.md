@@ -48,7 +48,7 @@ Filters: date (any of the 13), desk, and which exchange rate, share or index the
 - **Volatility leaves holidays out.** A carried-over value looks like a day with no move, which would make markets look
   calmer than they were. The option valuation leaves them out too.
 - **It opens on USD/JPY** because ECB exchange rates may be shared. Shares and indices come from Yahoo Finance, whose
-  prices may not be republished, so replace them before the app goes public.
+  prices may not be republished, so the online version leaves their price chart out ([09_hosting.md](09_hosting.md)).
 
 ## Page 3 - Exposure and capital: *what uses the capital, and which limit binds?*
 ![Exposure and capital page](images/page3-light.png)

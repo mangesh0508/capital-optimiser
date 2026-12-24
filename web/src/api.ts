@@ -21,6 +21,10 @@ export interface Optimised {
 export interface FrontierPoint { budget_vs_today: number; tier1_budget: number; revenue: number }
 export interface HistoryRow { as_of: string; version: Version; desk: Desk; scale: number; revenue: number }
 
+export const OFFLINE = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname ?? 'localhost')
+  ? 'The data server is not answering. Start it with: python run_api.py. Then reload this page.'
+  : 'The data server is not answering. It sleeps when nobody uses it and needs about a minute to wake up. Please reload this page shortly.'
+
 export interface Loaded<T> { data?: T; error?: string; loading: boolean }
 
 async function call<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {

@@ -99,7 +99,7 @@ def build_pages():
         stop(f"The web pages need Node.js 22.12 or later ({f'found {version}' if version else 'not found'}). Install it from https://nodejs.org, then run start.py again.")
     lock, installed = ROOT / "web/package-lock.json", ROOT / "web/node_modules/.package-lock.json"
     if not installed.exists() or installed.stat().st_mtime < lock.stat().st_mtime:
-        run("Install web packages", npm, "--prefix", "web", "ci", "--no-audit", "--no-fund")
+        run("Install web packages", npm, "--prefix", "web", "ci", "--include=dev", "--no-audit", "--no-fund")
     run("Build the web pages", npm, "--prefix", "web", "run", "build")
 
 

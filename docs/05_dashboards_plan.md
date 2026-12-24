@@ -82,5 +82,5 @@ Today the bank only holds trades alive on 18 Dec 2026, so earlier dates would sh
 | 2. All four pages - DONE, see [08_web_app.md](08_web_app.md) | each page rendered and screenshot-checked in light and dark mode, palette validated, table views present |
 | 3. Package - DONE, see [README](../README.md) | one command starts both; README with screenshots |
 
-## Open question for later
-**Public deployment:** Yahoo prices may not be republished. Before the app goes public, the equity charts must show something we may share (returns, volatility, or an official index source). Running locally is fine as is.
+## Public deployment - DONE, see [09_hosting.md](09_hosting.md)
+Yahoo prices may not be republished, so the online version shows the volatility of shares and indices, not their price history. Running locally shows both.

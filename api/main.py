@@ -8,6 +8,7 @@ import inspect
 import re
 import sys
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -46,6 +47,12 @@ def query(sql, params=None):
         return con.execute(sql, params or {}).df()
 
 
+@lru_cache(maxsize=1)
+def stored_answers():
+    """Charts whose finished answer is in the data file. Only the public file has any (src/publish.py)."""
+    return set(query("SELECT table_name FROM duckdb_tables() WHERE starts_with(table_name, 'answer_')")["table_name"])
+
+
 def dates():
     return [d.strftime("%Y-%m-%d") for d in query("SELECT DISTINCT as_of FROM history_desk_resources ORDER BY 1")["as_of"]]
 
@@ -76,6 +83,8 @@ def serve(chart: Chart, given: dict):
                 raise HTTPException(422, "counterparty_id looks like CP003")
         params[name] = value
     sql = (SQL / f"{chart.name}.sql").read_text(encoding="utf-8").replace("{manifest}", MANIFEST.as_posix()).replace("{raw}", MANIFEST.parent.as_posix())
+    if f"answer_{chart.name}" in stored_answers():
+        sql = f"SELECT * FROM answer_{chart.name}"
     df = query(sql, params)
     if chart.name == "p3_client_trades" and df.empty:
         raise HTTPException(404, f"no derivative trades for {params['counterparty_id']}")
@@ -114,7 +123,7 @@ def health():
 @app.get("/api/meta", tags=["About"], summary="Dates, desks and every chart's address")
 def meta():
     d = dates()
-    return {"as_of": d[-1], "dates": d, "desks": DESKS,
+    return {"as_of": d[-1], "dates": d, "desks": DESKS, "public": bool(stored_answers()),
             "charts": [{"name": c.name, "page": c.page, "title": c.title, "unit": c.unit, "params": list(c.params),
                         "path": f"/api/page{c.page}/{c.name}", "note": c.note} for c in CHARTS]}
 

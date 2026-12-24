@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useApi, type Bounds, type DeskResult, type FrontierPoint, type HistoryRow, type LimitResult, type Optimised, type Version } from '../api'
+import { OFFLINE, useApi, type Bounds, type DeskResult, type FrontierPoint, type HistoryRow, type LimitResult, type Optimised, type Version } from '../api'
 import { DESKS, DESK_NAME, deskColour, inDeskOrder, type Desk } from '../desks'
 import { day, month, pct, signed, size, usd, usdM, type Row } from '../format'
 import { Card } from '../parts/Card'
@@ -276,7 +276,7 @@ export default function Optimiser() {
         <p>{r ? moves(r) : ' '}</p>
       </div>
       <Controls s={s} set={set} reset={() => set({ budget: 100, version: 'diversified', bounds: defaultBounds() })} />
-      {offline ? <p className="message" role="alert">The data server is not answering. Start it with <code>python run_api.py</code>, then reload this page.</p>
+      {offline ? <p className="message" role="alert">{OFFLINE}</p>
         : best.error && <p className="message" role="alert">{best.error} Raise the budget or lower a desk’s smallest size. The figures on this page are still for the last settings that worked.</p>}
 
       {r && (
