@@ -9,13 +9,27 @@ leverage are applied trade by trade, and an optimiser picks the best mix of desk
 
 > The bank, its trades, clients and revenues are **simulated**. Market data and Basel parameters are real and public.
 
-[![Optimiser page](docs/images/top4.png)](docs/images/page4-light.png)
+![Best desk sizes and limits used](docs/images/desk_sizes.png)
 
-| Data quality | Market and book | Exposure and capital |
+**Built with:** Python (NumPy, SciPy, pandas), SQL, DuckDB, FastAPI, React and TypeScript.
+
+**On this page:** [The problem](#the-problem-in-plain-words) · [Findings](#what-it-finds) · [Dashboard](#the-dashboard-page-by-page) · [Run it](#run-it) · [Checks](#how-the-numbers-are-checked) · [How it works](#how-it-works)
+
+## The problem in plain words
+Every trade uses up some of a bank's capital. Regulators measure that in two ways, and the bank must satisfy both:
+
+| Limit | What it counts | Example |
 |---|---|---|
-| [![Data quality page](docs/images/top1.png)](docs/images/page1-light.png) | [![Market and book page](docs/images/top2.png)](docs/images/page2-light.png) | [![Exposure and capital page](docs/images/top3.png)](docs/images/page3-light.png) |
+| **Risk-weighted assets (RWA)** | exposure, adjusted for how risky it is | a loan to a weak company counts for more than one to a strong company |
+| **Leverage exposure** | exposure at close to full size, whatever the risk | lending $1bn against safe collateral still counts as $1bn |
 
-Select a picture to see the whole page. Dark versions are in [docs/images](docs/images).
+A desk can look cheap on one limit and expensive on the other. So the question is not "which desk earns the most?" but **"which mix of desks earns the most for the capital it uses?"**
+
+The project answers it in four steps:
+1. **Value** 5,000 trades (swaps, options, bonds, credit default swaps and repo) with real market data.
+2. **Measure exposure:** what each client could owe if it defaulted, using Basel's SA-CCR formula.
+3. **Turn exposure into RWA and leverage exposure** for each desk.
+4. **Optimise:** find the desk sizes, between half and one and a half times today's, that earn the most without breaking either limit.
 
 ## Run it
 You need [Python](https://www.python.org) 3.12 or later, [Node.js](https://nodejs.org) 22.12 or later, and an internet connection
@@ -46,6 +60,43 @@ On macOS or Linux, use `.venv/bin/python`. Built and tested on Windows 11 with P
 - **One more dollar of Tier 1 would earn 7.4 cents a year,** about half the 14.6% average return, because the best uses are already taken.
 - **The gain holds up over time, the advice for rates does not.** The gain is 23% to 26% at every date, but the best size for
   rates moves between 0.81 and 1.50 times its size on the day.
+
+## The dashboard, page by page
+It is a web app: every chart has a table view and a CSV download, and there is a dark mode ([pictures](docs/images)).
+
+### 1. Data quality: can the numbers be trusted?
+![Data checks](docs/images/data_checks.png)
+
+The bank's trade file has planted errors, as a real one would have. This page accounts for every record: of 5,220 received, 5,000 were accepted, 140 were duplicates or older versions, and 80 were rejected with a reason. Eight checks run each time the page loads. [See the whole page](docs/images/page1-light.png).
+
+### 2. Market and book: what does the bank hold?
+![What the bank holds](docs/images/book.png)
+
+Notional is the face amount of a trade; net value is what it is worth today. Swaps show why the difference matters: $57.8bn of notional is worth only −$91.2m.
+
+![Yield curves](docs/images/yield_curves.png)
+
+Real government yield curves for three currencies, against a year earlier. They are used to price the trades. [See the whole page](docs/images/page2-light.png).
+
+### 3. Exposure and capital: what does each desk use?
+![From trade values to exposure](docs/images/exposure.png)
+
+**Read the left chart from top to bottom.** Trades in the bank's favour are worth $2.9bn. Netting (offsetting a client's gains and losses) and collateral cut that to $577m. SA-CCR then adds what could build up later, and multiplies by 1.4, to reach $1.9bn. On the right, leverage needs more Tier 1 capital than RWA, so leverage sets the amount.
+
+![Where RWA comes from](docs/images/rwa.png)
+
+RWA by desk and by type of risk. Interest rates on the Rates desk are the largest single source. The firm needs $625m less RWA than its desks added up, because some of their risks cancel out.
+
+![Leverage exposure and largest clients](docs/images/leverage_clients.png)
+
+Repo cash lent is by far the largest part of leverage exposure, although the repo desk has the smallest RWA. Selecting a client shows its trades. [See the whole page](docs/images/page3-light.png).
+
+### 4. Optimiser: what should change?
+The picture at the top of this README is this page. Hollow dots are today's desk sizes, coloured dots the best ones. Moving the Tier 1 slider or a desk's limits runs the optimiser again.
+
+![Efficient frontier](docs/images/frontier.png)
+
+The line is the most the bank could earn at each capital budget. Today's book, the hollow dot, is $30m a year below it. [See the whole page](docs/images/page4-light.png).
 
 ## How the numbers are checked
 | Check | Result |
