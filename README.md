@@ -7,6 +7,8 @@ leverage are applied trade by trade, and an optimiser picks the best mix of desk
 
 **Result: with the same $1,117m of Tier 1 capital, the best mix earns $162.6m a year instead of $132.6m, 23% more.**
 
+**[Open the live dashboard](https://capital-optimiser.onrender.com)** (free hosting: if nobody has used it recently, the first page takes about a minute)
+
 > The bank, its trades, clients and revenues are **simulated**. Market data and Basel parameters are real and public.
 
 ![Best desk sizes and limits used](docs/images/desk_sizes.png)
